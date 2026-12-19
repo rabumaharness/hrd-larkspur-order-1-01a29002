@@ -1,0 +1,21 @@
+{
+ "changed": {
+  "approvals": [
+   "approver",
+   "channel",
+   "cite",
+   "comparison",
+   "source"
+  ],
+  "params": [
+   "approval_limit",
+   "cutoffs"
+  ],
+  "rules": [
+   "R-missing-line",
+   "R-spoiled"
+  ]
+ },
+ "class": "rule",
+ "data_release": true
+}

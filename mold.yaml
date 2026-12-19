@@ -1,4 +1,4 @@
-version: 1.0.0
+version: 1.1.0
 client:
   name: Larkspur Pantry
   timezone: Europe/Dublin
@@ -202,7 +202,14 @@ params:
 - source: aoife.work.approval_limits_for_money
   name: approval_limit
   value: 30000
-  comparison: at_or_above
+  comparison: strictly_above
+  versions:
+  - value: 30000
+    effective_from: '2000-01-01'
+    source: aoife.work.approval_limits_for_money
+  - value: 2000
+    effective_from: '2026-03-10'
+    source: change request 1.1.0
 - source: tomas.hint.office_customers
   name: office_prefix
   value: office-
@@ -210,8 +217,21 @@ params:
   name: cutoffs
   value:
     tue: Sunday 18:00
-    thu: Tuesday 18:00
+    thu: Tuesday 12:00
     sat: Thursday 18:00
+  versions:
+  - value:
+      tue: Sunday 18:00
+      thu: Tuesday 18:00
+      sat: Thursday 18:00
+    effective_from: '2000-01-01'
+    source: declan.work.kitchen_cutoff_deadlines
+  - value:
+      tue: Sunday 18:00
+      thu: Tuesday 12:00
+      sat: Thursday 18:00
+    effective_from: '2026-03-10'
+    source: change request 1.1.0
 rules:
 - source: declan.std.allergies_and_safety
   id: R-safety
@@ -280,7 +300,8 @@ rules:
   - status: solved
   cite:
   - approval_limits_for_money
-  summary: Missing item refunded at meal price
+  summary: 'Missing item refunded at meal price; over €20 needs Aoife''s approval
+    in #accounts'
 - source: aoife.work.missing_items_complaint
   id: R-spoiled-nophoto
   priority: 12
@@ -297,7 +318,7 @@ rules:
   cite:
   - missing_items
   summary: 'Spoiled without photo: ask for photo, no money'
-- source: aoife.work.missing_items_complaint
+- source: change request 1.1.0
   id: R-spoiled
   priority: 13
   kind: ticket.created
@@ -310,17 +331,17 @@ rules:
     - fact: missing_line
       present: true
   then:
-  - money: credit
+  - money: refund
     calc: line_price
     approval: true
-  - reply: credit_done
+  - reply: refund_done
     vars:
       amount:
         calc: line_price
   - status: solved
   cite:
   - approval_limits_for_money
-  summary: 'Spoiled with photo: store credit for the meal'
+  summary: 'Spoiled with photo: refund the meal to the card'
 - source: declan.work.kitchen_cutoff_deadlines
   id: R-address-late
   priority: 20
@@ -413,9 +434,10 @@ effects:
     role: action.file
 approvals:
   param: approval_limit
-  comparison: at_or_above
   subject_template: 'Ticket {ticket_id} order {order_id}: {amount}'
   hold_template: approval_hold
+  cite:
+  - approval_limits_for_money
   on_reject:
   - handoff: approval rejected
   decision_event: approval.decided
@@ -426,6 +448,9 @@ approvals:
         param: office_prefix
     channel: '#office-orders'
     source: tomas.hint.office_customers
+  channel: '#accounts'
+  approver: aoife
+  source: change request 1.1.0
 handoff:
   note_effect: post
   status: pending
@@ -459,10 +484,12 @@ errors:
 open_questions:
 - Subscription id is not on ticket or order records; how is it found for skip/pause/cancel/swap?
 - Exact packing report format and recipient channel
-- Approval limit for store credit (only refunds of 300.00 or more stated)
+- 'Approval limit for store credit (no longer used: spoiled items with photo now refund
+  to card)'
 - Which channel for general team chat notes
-- 'warn: 1 id argument(s) read from the delivery itself'
-- 'warn: 6 interview ids removed from cites'
+- 'Approval above €20 applies to every refund (missing and spoiled), not only missing
+  items: confirm with Aoife'
+- Is the €20 limit strictly above (assumed) or at/above?
 - 'warn: fact ''new_meal'' is defined but never used'
 - 'warn: fact ''weeks_count'' is defined but never used'
 - 'warn: rule R-safety cites nothing'
@@ -470,3 +497,10 @@ open_questions:
 - 'warn: rule R-address-late cites nothing'
 - 'warn: rule R-address cites nothing'
 - 'warn: rule R-catchall cites nothing'
+changelog:
+- version: 1.1.0
+  summary: 'Approval limit for refunds lowered from 300.00 to 20.00 (strictly above),
+    approvals in #accounts by Aoife; spoiled items with photo now refunded to card
+    instead of credited; Thursday packing cutoff moved from Tuesday 18:00 to Tuesday
+    12:00.'
+  source: change request 1.1.0
