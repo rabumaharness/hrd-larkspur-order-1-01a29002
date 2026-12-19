@@ -1,3 +1,5 @@
+'Ticket {ticket_id} order {order_id}: {amount}': Thank you for your message. We have
+  handled it under our policy.
 address_changed: Your address has been updated for upcoming deliveries. Thanks for
   letting us know.
 approval_hold: Your refund of {amount} needs a quick approval from {name} before we
