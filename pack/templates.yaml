@@ -1,3 +1,5 @@
+'Ticket {ticket_id} order {order_id}: {amount}': Thank you for your message. We have
+  handled it under our policy.
 address_changed: Your delivery address has been updated.
 approval_hold: 'Approval needed: {amount} refund for {name}.'
 ask_photo: Please send a photo of the spoiled item so we can review. Per policy {cites}.

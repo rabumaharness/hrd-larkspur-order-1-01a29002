@@ -1,23 +1,33 @@
 {
+ "built_for": "1.0.0",
  "items": [
   {
+   "attempts": 1,
+   "fallback": false,
    "hash": "9b002f9ac8f17f73",
    "id": "templates",
    "issue": 1,
    "kind": "templates",
+   "models": [
+    "or-deepseek-v4-flash"
+   ],
    "name": "templates",
    "rules": [],
-   "status": "todo",
+   "status": "built",
    "title": "Reply templates (8)"
   },
   {
+   "attempts": 1,
    "hash": "ce222edaccdbf3f9",
    "id": "job:packing_report",
    "issue": 2,
    "kind": "job",
+   "models": [
+    "or-deepseek-v4-flash"
+   ],
    "name": "packing_report",
    "rules": [],
-   "status": "todo",
+   "status": "built",
    "title": "Schedule job packing_report (schedule.packing_report)"
   }
  ],
