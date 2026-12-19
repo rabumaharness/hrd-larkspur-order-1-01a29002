@@ -1,0 +1,359 @@
+{
+ "mold": {
+  "rules": [
+   {
+    "id": "R-safety",
+    "priority": 1,
+    "kind": "ticket.created",
+    "when": {
+     "fact": "safety_mention",
+     "eq": true
+    },
+    "then": [
+     {
+      "handoff": "allergy/illness/injury mention goes to a person (declan.std.allergies_and_safety)"
+     }
+    ],
+    "cite": [
+     "allergens"
+    ],
+    "summary": "Safety mention: hand off",
+    "source": "declan.std.allergies_and_safety"
+   },
+   {
+    "id": "R-merged",
+    "priority": 2,
+    "kind": "ticket.created",
+    "when": {
+     "path": "ticket.merged_into",
+     "present": true
+    },
+    "then": [
+     {
+      "note": "handoff_note"
+     },
+     {
+      "status": "closed"
+     }
+    ],
+    "cite": [
+     "duplicates"
+    ],
+    "summary": "Ticket already merged: close, act once",
+    "source": "roisin.work.duplicate_and_repeated_request"
+   },
+   {
+    "id": "R-missing-whole",
+    "priority": 10,
+    "kind": "ticket.created",
+    "when": {
+     "all": [
+      {
+       "fact": "intent",
+       "eq": "missing_item"
+      },
+      {
+       "fact": "whole_order_missing",
+       "eq": true
+      },
+      {
+       "path": "payments.remaining",
+       "gt": {
+        "lit": 0
+       }
+      }
+     ]
+    },
+    "then": [
+     {
+      "money": "refund",
+      "calc": "whole_refund",
+      "approval": true
+     },
+     {
+      "reply": "refund_done",
+      "vars": {
+       "amount": {
+        "calc": "whole_refund"
+       }
+      }
+     },
+     {
+      "status": "solved"
+     }
+    ],
+    "cite": [
+     "approval_limits_for_money"
+    ],
+    "summary": "Whole order never came: refund remaining {amount}",
+    "source": "aoife.work.missing_items_complaint"
+   },
+   {
+    "id": "R-missing-line",
+    "priority": 11,
+    "kind": "ticket.created",
+    "when": {
+     "all": [
+      {
+       "fact": "intent",
+       "eq": "missing_item"
+      },
+      {
+       "fact": "missing_line",
+       "present": true
+      }
+     ]
+    },
+    "then": [
+     {
+      "money": "refund",
+      "calc": "line_price",
+      "approval": true
+     },
+     {
+      "reply": "refund_done",
+      "vars": {
+       "amount": {
+        "calc": "line_price"
+       }
+      }
+     },
+     {
+      "status": "solved"
+     }
+    ],
+    "cite": [
+     "approval_limits_for_money"
+    ],
+    "summary": "Missing item refunded at meal price",
+    "source": "aoife.work.missing_items_complaint"
+   },
+   {
+    "id": "R-spoiled-nophoto",
+    "priority": 12,
+    "kind": "ticket.created",
+    "when": {
+     "all": [
+      {
+       "fact": "intent",
+       "eq": "spoiled_item"
+      },
+      {
+       "fact": "photo_attached",
+       "eq": false
+      }
+     ]
+    },
+    "then": [
+     {
+      "reply": "ask_photo"
+     },
+     {
+      "status": "pending"
+     }
+    ],
+    "cite": [
+     "missing_items"
+    ],
+    "summary": "Spoiled without photo: ask for photo, no money",
+    "source": "aoife.work.missing_items_complaint"
+   },
+   {
+    "id": "R-spoiled",
+    "priority": 13,
+    "kind": "ticket.created",
+    "when": {
+     "all": [
+      {
+       "fact": "intent",
+       "eq": "spoiled_item"
+      },
+      {
+       "fact": "photo_attached",
+       "eq": true
+      },
+      {
+       "fact": "missing_line",
+       "present": true
+      }
+     ]
+    },
+    "then": [
+     {
+      "money": "credit",
+      "calc": "line_price",
+      "approval": true
+     },
+     {
+      "reply": "credit_done",
+      "vars": {
+       "amount": {
+        "calc": "line_price"
+       }
+      }
+     },
+     {
+      "status": "solved"
+     }
+    ],
+    "cite": [
+     "approval_limits_for_money"
+    ],
+    "summary": "Spoiled with photo: store credit for the meal",
+    "source": "aoife.work.missing_items_complaint"
+   },
+   {
+    "id": "R-address-late",
+    "priority": 20,
+    "kind": "ticket.created",
+    "when": {
+     "all": [
+      {
+       "fact": "intent",
+       "eq": "change_address"
+      },
+      {
+       "fact": "new_address",
+       "present": true
+      },
+      {
+       "box_open": {
+        "day": {
+         "path": "cutoff"
+        },
+        "cutoffs": {
+         "param": "cutoffs"
+        }
+       },
+       "eq": false
+      }
+     ]
+    },
+    "then": [
+     {
+      "reply": "too_late_next_week"
+     },
+     {
+      "status": "solved"
+     }
+    ],
+    "cite": [
+     "cutoffs"
+    ],
+    "summary": "Address change after cutoff: applies following week",
+    "source": "declan.work.kitchen_cutoff_deadlines"
+   },
+   {
+    "id": "R-address",
+    "priority": 21,
+    "kind": "ticket.created",
+    "when": {
+     "all": [
+      {
+       "fact": "intent",
+       "eq": "change_address"
+      },
+      {
+       "fact": "new_address",
+       "present": true
+      },
+      {
+       "box_open": {
+        "day": {
+         "path": "cutoff"
+        },
+        "cutoffs": {
+         "param": "cutoffs"
+        }
+       },
+       "eq": true
+      }
+     ]
+    },
+    "then": [
+     {
+      "effect": "update_address",
+      "args": {
+       "order_id": {
+        "path": "orders.id"
+       },
+       "address": {
+        "fact": "new_address"
+       }
+      }
+     },
+     {
+      "reply": "address_changed"
+     },
+     {
+      "status": "solved"
+     }
+    ],
+    "cite": [
+     "cutoffs"
+    ],
+    "summary": "Address updated before cutoff",
+    "source": "declan.work.change_delivery_address"
+   },
+   {
+    "id": "R-catchall",
+    "priority": 99,
+    "kind": "ticket.created",
+    "then": [
+     {
+      "handoff": "subscription id not available; needs a person (open question)"
+     }
+    ],
+    "cite": [
+     "escalation"
+    ],
+    "summary": "Catch-all hand-off",
+    "source": "roisin.work.escalation_to_person"
+   }
+  ],
+  "calcs": [
+   {
+    "name": "line_price",
+    "value": {
+     "pick": "missing_line",
+     "field": "price"
+    }
+   },
+   {
+    "name": "whole_refund",
+    "value": {
+     "path": "payments.remaining"
+    }
+   }
+  ],
+  "facts": [],
+  "params": [],
+  "derive": {}
+ },
+ "bind": {
+  "request_approval": {
+   "channel": "#accounts"
+  },
+  "merge": {
+   "into_ticket_id": "$snap.ticket.merged_into"
+  },
+  "skip": {
+   "subscription_id": "$payload.subscription_id",
+   "week": "$payload.week"
+  },
+  "pause": {
+   "subscription_id": "$payload.subscription_id",
+   "until_week": "$payload.until_week"
+  },
+  "cancel": {
+   "subscription_id": "$payload.subscription_id"
+  },
+  "swap": {
+   "subscription_id": "$payload.subscription_id",
+   "meal": "$payload.meal"
+  }
+ },
+ "caps": {
+  "refund": "payments.remaining"
+ }
+}
