@@ -1,0 +1,22 @@
+{
+ "issues": [
+  "warn: 1 id argument(s) read from the delivery itself",
+  "warn: 6 interview ids removed from cites",
+  "warn: fact 'new_meal' is defined but never used",
+  "warn: fact 'weeks_count' is defined but never used",
+  "warn: rule R-safety cites nothing",
+  "warn: rule R-merged cites nothing",
+  "warn: rule R-address-late cites nothing",
+  "warn: rule R-address cites nothing",
+  "warn: rule R-catchall cites nothing"
+ ],
+ "model": "or-claude-sonnet-5.5",
+ "repaired": 2,
+ "sections": {
+  "calls": 3,
+  "frame_repaired": false,
+  "jobs_dropped": false,
+  "rules_default": null,
+  "rules_repaired": true
+ }
+}

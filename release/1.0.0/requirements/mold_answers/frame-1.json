@@ -1,0 +1,458 @@
+{
+ "mold": {
+  "version": "1.0.0",
+  "client": {
+   "name": "Larkspur Pantry",
+   "timezone": "Europe/Dublin"
+  },
+  "timezone": "Europe/Dublin",
+  "personas": [
+   {
+    "id": "roisin",
+    "role": "Customer care lead",
+    "owns": [
+     "skip",
+     "pause",
+     "cancel",
+     "duplicates",
+     "escalation"
+    ]
+   },
+   {
+    "id": "declan",
+    "role": "Kitchen operations",
+    "owns": [
+     "cutoffs",
+     "address",
+     "swap",
+     "allergens"
+    ]
+   },
+   {
+    "id": "aoife",
+    "role": "Accounts",
+    "owns": [
+     "refunds",
+     "credits",
+     "approval_limits"
+    ]
+   },
+   {
+    "id": "tomas",
+    "role": "Office accounts",
+    "owns": [
+     "office_customers",
+     "weekly_packing_report"
+    ]
+   }
+  ],
+  "delivery_kinds": [
+   {
+    "kind": "ticket.created",
+    "entity": "ticket",
+    "entity_key": "payload.ticket_id",
+    "time": "orders.delivered_at",
+    "text": [
+     "ticket.text"
+    ],
+    "gather": [
+     {
+      "role": "lookup.ticket",
+      "args": {
+       "ticket_id": "payload.ticket_id"
+      },
+      "as": "ticket",
+      "optional": false
+     },
+     {
+      "role": "lookup.orders",
+      "args": {
+       "order_id": "payload.order_id"
+      },
+      "as": "orders",
+      "optional": true
+     },
+     {
+      "role": "lookup.payments",
+      "args": {
+       "order_id": "payload.order_id"
+      },
+      "as": "payments",
+      "optional": true
+     },
+     {
+      "role": "search.cutoff",
+      "args": {},
+      "as": "cutoff",
+      "optional": true
+     },
+     {
+      "role": "search.helpdesk",
+      "args": {
+       "query": "payload.order_id"
+      },
+      "as": "helpdesk",
+      "optional": true
+     }
+    ]
+   }
+  ],
+  "facts": [
+   {
+    "name": "intent",
+    "type": "enum",
+    "values": [
+     "skip",
+     "pause",
+     "cancel",
+     "change_address",
+     "swap",
+     "missing_item",
+     "spoiled_item",
+     "other"
+    ],
+    "keywords": {
+     "skip": [
+      "skip",
+      "skip my box"
+     ],
+     "pause": [
+      "pause",
+      "hold my subscription"
+     ],
+     "cancel": [
+      "cancel",
+      "stop my subscription"
+     ],
+     "change_address": [
+      "change address",
+      "new address",
+      "change my address",
+      "deliver to"
+     ],
+     "swap": [
+      "swap",
+      "replace the meal",
+      "change meal"
+     ],
+     "missing_item": [
+      "missing",
+      "not in my box",
+      "never arrived",
+      "never came",
+      "did not arrive",
+      "didn't arrive"
+     ],
+     "spoiled_item": [
+      "spoiled",
+      "off",
+      "rotten",
+      "damaged",
+      "gone bad",
+      "mouldy"
+     ],
+     "other": []
+    },
+    "safety": false,
+    "source": "brief"
+   },
+   {
+    "name": "whole_order_missing",
+    "type": "bool",
+    "keywords": [
+     "never arrived",
+     "never came",
+     "not arrived",
+     "did not arrive",
+     "didn't arrive",
+     "not delivered",
+     "never delivered",
+     "never turned up"
+    ],
+    "safety": false,
+    "source": "brief"
+   },
+   {
+    "name": "photo_attached",
+    "type": "bool",
+    "keywords": [
+     "photo",
+     "picture",
+     "attached",
+     "image"
+    ],
+    "safety": false,
+    "source": "aoife.work.missing_items_complaint"
+   },
+   {
+    "name": "safety_mention",
+    "type": "bool",
+    "keywords": [
+     "allergy",
+     "allergic",
+     "allergen",
+     "illness",
+     "ill",
+     "sick",
+     "injury",
+     "injured",
+     "hospital",
+     "food poisoning"
+    ],
+    "safety": true,
+    "source": "declan.std.allergies_and_safety"
+   },
+   {
+    "name": "new_address",
+    "type": "address",
+    "source": "declan.work.change_delivery_address"
+   },
+   {
+    "name": "weeks_count",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8"
+    ],
+    "keywords": {
+     "1": [
+      "1 week",
+      "one week"
+     ],
+     "2": [
+      "2 weeks",
+      "two weeks"
+     ],
+     "3": [
+      "3 weeks",
+      "three weeks"
+     ],
+     "4": [
+      "4 weeks",
+      "four weeks"
+     ],
+     "5": [
+      "5 weeks",
+      "five weeks"
+     ],
+     "6": [
+      "6 weeks",
+      "six weeks"
+     ],
+     "7": [
+      "7 weeks",
+      "seven weeks"
+     ],
+     "8": [
+      "8 weeks",
+      "eight weeks"
+     ]
+    },
+    "safety": false,
+    "source": "brief"
+   },
+   {
+    "name": "missing_line",
+    "type": "pick",
+    "pick_from": "orders.lines",
+    "by": "item",
+    "value": "item",
+    "source": "aoife.work.missing_items_complaint"
+   },
+   {
+    "name": "new_meal",
+    "type": "pick",
+    "pick_from": "orders.lines",
+    "by": "item",
+    "value": "item",
+    "side": "new",
+    "source": "declan.work.swap_subscription_meals"
+   }
+  ],
+  "params": [
+   {
+    "name": "approval_limit",
+    "value": 30000,
+    "comparison": "at_or_above",
+    "source": "aoife.work.approval_limits_for_money"
+   },
+   {
+    "name": "office_prefix",
+    "value": "office-",
+    "source": "tomas.hint.office_customers"
+   },
+   {
+    "name": "cutoffs",
+    "value": {
+     "tue": "Sunday 18:00",
+     "thu": "Tuesday 18:00",
+     "sat": "Thursday 18:00"
+    },
+    "source": "declan.work.kitchen_cutoff_deadlines"
+   }
+  ],
+  "derive": {},
+  "effects": {
+   "reply": {
+    "role": "message.reply",
+    "money": false
+   },
+   "set_status": {
+    "role": "status.set",
+    "money": false
+   },
+   "merge": {
+    "role": "action.merge",
+    "money": false
+   },
+   "update_address": {
+    "role": "action.update",
+    "money": false
+   },
+   "skip": {
+    "role": "action.skip",
+    "money": false
+   },
+   "pause": {
+    "role": "action.pause",
+    "money": false
+   },
+   "cancel": {
+    "role": "action.cancel",
+    "money": false
+   },
+   "swap": {
+    "role": "action.swap",
+    "money": false
+   },
+   "refund": {
+    "role": "money.refund",
+    "money": true
+   },
+   "credit": {
+    "role": "money.issue",
+    "money": true
+   },
+   "request_approval": {
+    "role": "approval.request",
+    "money": false
+   },
+   "post": {
+    "role": "notify.post",
+    "money": false
+   },
+   "file_report": {
+    "role": "action.file",
+    "money": false
+   }
+  },
+  "approvals": {
+   "effect": "request_approval",
+   "param": "approval_limit",
+   "comparison": "at_or_above",
+   "max_lines_above": 1,
+   "subject_template": "Ticket {ticket_id} order {order_id}: {amount}",
+   "hold_template": "approval_hold",
+   "cite": [
+    "aoife.work.approval_limits_for_money"
+   ],
+   "decision_event": "approval.decided",
+   "on_reject": [
+    {
+     "handoff": "approval rejected"
+    }
+   ],
+   "groups": [
+    {
+     "when": {
+      "path": "ticket.customer",
+      "starts_with": {
+       "param": "office_prefix"
+      }
+     },
+     "channel": "#office-orders",
+     "source": "tomas.hint.office_customers"
+    }
+   ]
+  },
+  "handoff": {
+   "note_effect": "post",
+   "status_effect": "set_status",
+   "status": "pending",
+   "note_template": "handoff_note"
+  },
+  "replies": {
+   "effect": "reply",
+   "sign_off": "Larkspur Pantry",
+   "style": "warm, brief, plain, says what was done"
+  },
+  "schedule_jobs": [
+   {
+    "name": "packing_report",
+    "kind": "schedule.packing_report",
+    "handler": "packing_report",
+    "period": "week",
+    "templates": [
+     "packing_report_summary"
+    ],
+    "effect": "file_report",
+    "content": "Weekly packing report filed Monday 09:00 Europe/Dublin: number of boxes per delivery day (Tue, Thu, Sat), skips, pauses, cancels, address changes and swaps for the week.",
+    "source": "tomas.work.weekly_packing_report"
+   }
+  ],
+  "webhooks": [
+   {
+    "type": "approval.decided",
+    "handler": "approval_decided"
+   },
+   {
+    "type": "refund.settled",
+    "handler": "record_only"
+   }
+  ],
+  "errors": {
+   "read_retry_seconds": 30,
+   "max_retries": 3
+  },
+  "change_policy": {
+   "applies_by": "delivery_time"
+  },
+  "open_questions": [
+   "Subscription id is not on ticket or order records; how is it found for skip/pause/cancel/swap?",
+   "Exact packing report format and recipient channel",
+   "Approval limit for store credit (only refunds of 300.00 or more stated)",
+   "Which channel for general team chat notes"
+  ]
+ },
+ "bind": {
+  "update_address": {
+   "address": "$snap.fact.new_address"
+  },
+  "reply": {
+   "text": "$body"
+  },
+  "post": {
+   "channel": "#accounts",
+   "text": "$body"
+  },
+  "file_report": {
+   "week": "$now",
+   "summary": "$body"
+  },
+  "refund": {
+   "reason": "$payload.ticket_id"
+  },
+  "credit": {
+   "reason": "$payload.ticket_id"
+  }
+ },
+ "caps": {
+  "refund": "payments.remaining"
+ }
+}
