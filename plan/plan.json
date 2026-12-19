@@ -1,0 +1,26 @@
+{
+ "items": [
+  {
+   "hash": "9b002f9ac8f17f73",
+   "id": "templates",
+   "issue": 1,
+   "kind": "templates",
+   "name": "templates",
+   "rules": [],
+   "status": "todo",
+   "title": "Reply templates (8)"
+  },
+  {
+   "hash": "ce222edaccdbf3f9",
+   "id": "job:packing_report",
+   "issue": 2,
+   "kind": "job",
+   "name": "packing_report",
+   "rules": [],
+   "status": "todo",
+   "title": "Schedule job packing_report (schedule.packing_report)"
+  }
+ ],
+ "mold_version": "1.0.0",
+ "removed": []
+}
